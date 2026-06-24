@@ -1,0 +1,809 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Date com o lover</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Segoe UI', 'Roboto', 'Oxygen', 'Ubuntu', 'Cantarell', sans-serif;
+      background: radial-gradient(circle at top, #ff5f7b 0%, #9d0312 45%, #450003 100%);
+      min-height: 100vh;
+      padding: 20px;
+      color: #fff;
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 300px 1fr;
+      gap: 20px;
+      min-height: calc(100vh - 40px);
+    }
+
+    .sidebar {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 24px;
+      box-shadow: 0 20px 80px rgba(0, 0, 0, 0.25);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      backdrop-filter: blur(10px);
+      height: fit-content;
+    }
+
+    .sidebar-header {
+      padding: 28px 20px;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.18), rgba(255, 255, 255, 0.05));
+      color: #fff;
+      text-align: center;
+    }
+
+    .sidebar-header h1 {
+      font-size: 18px;
+      margin-bottom: 5px;
+    }
+
+    .sidebar-header p {
+      font-size: 12px;
+      opacity: 0.85;
+    }
+
+    .nav-buttons {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      padding: 22px;
+    }
+
+    .nav-btn {
+      padding: 14px 16px;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 999px;
+      cursor: pointer;
+      font-weight: 700;
+      transition: all 0.3s ease;
+      font-size: 14px;
+      background: rgba(255, 255, 255, 0.08);
+      color: #fff;
+      box-shadow: inset 0 0 0 rgba(255, 255, 255, 0);
+    }
+
+    .nav-btn.active {
+      background: linear-gradient(135deg, #ff5364 0%, #c1081f 100%);
+      color: #fff;
+      box-shadow: 0 12px 30px rgba(255, 83, 100, 0.3);
+      transform: translateY(-1px);
+    }
+
+    .nav-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+    }
+
+    .main-content {
+      background: rgba(0, 0, 0, 0.28);
+      border-radius: 32px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      box-shadow: 0 30px 90px rgba(0, 0, 0, 0.35);
+      padding: 30px;
+      overflow: hidden;
+      backdrop-filter: blur(10px);
+      min-height: calc(100vh - 120px);
+      position: relative;
+    }
+
+    .view {
+      display: none;
+      position: absolute;
+      inset: 0;
+      padding: 20px;
+      overflow: auto;
+      scroll-behavior: smooth;
+      z-index: 1;
+    }
+
+    .view.active {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      animation: fadeIn 0.35s ease;
+      z-index: 10;
+    }
+
+    .window-card {
+      width: 100%;
+      max-width: 860px;
+      background: linear-gradient(180deg, rgba(220,40,65,0.12) 0%, rgba(150,8,20,0.88) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      border-radius: 28px;
+      box-shadow: 0 30px 80px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255,255,255,0.02);
+      padding: 40px;
+      overflow: auto;
+      max-height: calc(100vh - 220px);
+      color: #fff;
+      position: relative;
+    }
+
+    .window-card h2 {
+      color: #fff;
+      margin-bottom: 24px;
+    }
+
+    .window-card.fullscreen {
+      max-width: none;
+      width: calc(100% - 40px);
+      height: calc(100vh - 260px);
+    }
+
+    .window-close {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      background: transparent;
+      border: none;
+      color: #ffd6dc;
+      font-size: 24px;
+      cursor: pointer;
+      padding: 8px;
+      border-radius: 50%;
+      transition: all 0.2s;
+    }
+
+    .window-close:hover {
+      background: rgba(255,255,255,0.04);
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .intro-screen {
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      min-height: calc(100vh - 220px);
+      color: #fff;
+      gap: 24px;
+      position: relative;
+    }
+
+    /* background hearts */
+    #bg-hearts {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+
+    #bg-hearts .bg-heart {
+      position: absolute;
+      font-size: 100px;
+      opacity: 0.12;
+      transform-origin: center;
+      filter: drop-shadow(0 8px 24px rgba(0,0,0,0.35));
+      transition: transform 0.6s ease, opacity 0.6s ease;
+      user-select: none;
+    }
+
+    #bg-hearts .bg-heart.float {
+      animation: floatUp 6s ease-in-out infinite;
+    }
+
+    @keyframes floatUp {
+      0% { transform: translateY(0) rotate(0deg); }
+      50% { transform: translateY(-12px) rotate(6deg); }
+      100% { transform: translateY(0) rotate(0deg); }
+    }
+
+    .view.active.intro-screen {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      color: #fff;
+      gap: 24px;
+    }
+
+    .intro-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      align-items: center;
+      position: relative;
+      width: 100%;
+      max-width: 400px;
+    }
+
+    .hero-emoji {
+      font-size: 80px;
+      margin-bottom: 8px;
+    }
+
+    .hero-button {
+      padding: 18px 32px;
+      border: none;
+      border-radius: 16px;
+      font-size: 18px;
+      font-weight: 700;
+      cursor: pointer;
+      background: linear-gradient(135deg, #ff5364 0%, #c1081f 100%);
+      color: #fff;
+      box-shadow: 0 12px 30px rgba(255, 83, 100, 0.3);
+      transition: transform 0.3s;
+      position: relative;
+    }
+
+    .hero-button:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 16px 40px rgba(255, 83, 100, 0.4);
+    }
+
+    #message {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      z-index: 1000;
+      padding: 16px 24px;
+      border-radius: 12px;
+      font-weight: 700;
+      animation: slideIn 0.3s ease;
+    }
+
+    @keyframes slideIn {
+      from { transform: translateX(400px); opacity: 0; }
+      to { transform: translateX(0); opacity: 1; }
+    }
+
+    .success-message {
+      background: linear-gradient(135deg, #4caf50 0%, #1b8c3a 100%);
+      color: #fff;
+    }
+
+    .error-message {
+      background: linear-gradient(135deg, #ff5364 0%, #c1081f 100%);
+      color: #fff;
+    }
+
+    /* Forms */
+    .form-group {
+      margin-bottom: 20px;
+      text-align: left;
+    }
+
+    .form-group label {
+      display: block;
+      margin-bottom: 8px;
+      font-weight: 600;
+      color: #ffd6dc;
+    }
+
+    .form-group input,
+    .form-group textarea {
+      width: 100%;
+      padding: 12px;
+      border: 1px solid rgba(255, 200, 220, 0.3);
+      border-radius: 12px;
+      background: rgba(0, 0, 0, 0.2);
+      color: #fff;
+      font-size: 16px;
+      transition: border-color 0.3s, transform 0.3s;
+    }
+
+    .form-group input:focus,
+    .form-group textarea:focus {
+      outline: none;
+      border-color: #ffd6dc;
+      background: rgba(0, 0, 0, 0.3);
+      transform: scale(1.02);
+    }
+
+    .form-group textarea {
+      resize: vertical;
+      min-height: 80px;
+    }
+
+    .submit-btn {
+      width: 100%;
+      padding: 14px;
+      border: none;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #ff5364 0%, #c1081f 100%);
+      color: #fff;
+      font-weight: 700;
+      font-size: 16px;
+      cursor: pointer;
+      transition: all 0.3s;
+      margin-top: 20px;
+    }
+
+    .submit-btn:hover {
+      box-shadow: 0 12px 30px rgba(255, 83, 100, 0.3);
+      transform: translateY(-2px);
+    }
+
+    .delete-btn {
+      padding: 12px 24px;
+      border: none;
+      border-radius: 12px;
+      background: rgba(200, 15, 35, 0.8);
+      color: #fff;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.3s;
+    }
+
+    .delete-btn:hover {
+      background: rgba(200, 15, 35, 1);
+      transform: translateY(-2px);
+    }
+
+    .agendamento-card {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 16px;
+      padding: 20px;
+      margin-bottom: 16px;
+      position: relative;
+    }
+
+    .agendamento-card h3 {
+      margin-bottom: 16px;
+      color: #ffd6dc;
+    }
+
+    .agendamento-info {
+      display: grid;
+      grid-template-columns: 150px 1fr;
+      margin-bottom: 12px;
+      gap: 12px;
+    }
+
+    .agendamento-info strong {
+      color: #ffd6dc;
+    }
+
+    .agendamento-value {
+      color: rgba(255, 255, 255, 0.8);
+    }
+
+    .hoje-tem-badge {
+      display: inline-block;
+      padding: 6px 12px;
+      border-radius: 20px;
+      font-weight: 700;
+      font-size: 12px;
+      margin-top: 12px;
+    }
+
+    .hoje-tem-badge.sim {
+      background: linear-gradient(135deg, #4caf50 0%, #1b8c3a 100%);
+      color: #fff;
+    }
+
+    .hoje-tem-badge.nao {
+      background: linear-gradient(135deg, #ff5364 0%, #c1081f 100%);
+      color: #fff;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 40px 20px;
+    }
+
+    .empty-state h2 {
+      margin-bottom: 12px;
+    }
+
+    .config-note {
+      background: rgba(255, 200, 220, 0.1);
+      border-left: 3px solid #ffd6dc;
+      padding: 12px;
+      border-radius: 8px;
+      margin-bottom: 20px;
+      font-size: 14px;
+    }
+
+    .config-note a {
+      color: #ffd6dc;
+      text-decoration: underline;
+    }
+
+    .config-note ol {
+      margin-left: 20px;
+      margin-top: 8px;
+    }
+
+    .config-note li {
+      margin-bottom: 4px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <aside class="sidebar">
+      <div class="sidebar-header">
+        <h1>💋 marque um encontro com o Cauanzin 😎</h1>
+        <p>Sedução, encontro e romance em um só lugar</p>
+      </div>
+      <div class="nav-buttons">
+        <button class="nav-btn active" onclick="showView('intro', event)">Início</button>
+        <button class="nav-btn" onclick="showView('lista', event)">Ver Agenda</button>
+        <button class="nav-btn" onclick="showView('config', event)">Configurações</button>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <div id="bg-hearts" aria-hidden="true"></div>
+      <div id="message"></div>
+
+      <!-- INTRO -->
+      <div id="intro" class="view active intro-screen">
+        <div class="hero-emoji">😍</div>
+        <h1>Então, você quer marcar um encontro comigo?</h1>
+        <p>Escolha o momento perfeito, coloque o lugar e diga exatamente o que vamos fazer. Esta é a sua chance de transformar um plano em algo inesquecível.</p>
+        <div class="intro-actions">
+          <button class="hero-button" onclick="showView('form', event)">✨ Quero marcar agora</button>
+          <button id="noButton" class="hero-button" style="background: linear-gradient(135deg, rgba(255, 255, 255, 0.15) 0%, rgba(255, 255, 255, 0.05) 100%); border: 2px solid rgba(255, 255, 255, 0.3);">Não</button>
+        </div>
+      </div>
+
+      <!-- FORM -->
+      <div id="form" class="view">
+        <div class="window-card">
+          <button class="window-close" onclick="showView('intro', event)">✕</button>
+          <h2>Novo Agendamento</h2>
+          <form onsubmit="nextToSaliencia(event)">
+            <div class="form-group">
+              <label for="data">Data do Encontro *</label>
+              <input type="date" id="data" name="data" required>
+            </div>
+
+            <div class="form-group">
+              <label for="hora">Hora do Encontro *</label>
+              <input type="time" id="hora" name="hora" required>
+            </div>
+
+            <div class="form-group">
+              <label for="local">Local *</label>
+              <input type="text" id="local" name="local" placeholder="Ex: Consultorio, Cafe, Casa..." required>
+            </div>
+
+            <div class="form-group">
+              <label for="descricao">O que fazer / Descricao *</label>
+              <textarea id="descricao" name="descricao" placeholder="Descreva o que sera feito..." required></textarea>
+            </div>
+<button type="submit" class="submit-btn">Proximo →</button>
+          </form>
+        </div>
+      </div>
+
+      <!-- SALIENCIA -->
+      <div id="saliencia" class="view">
+        <div class="window-card">
+          <button class="window-close" onclick="showView('form', event)">✕</button>
+          <h2>Vai ter Saliencia?</h2>
+          <p style="color:#ffd6dc; margin-bottom:18px;">Marque se o date tera aquela saliencia especial.</p>
+          <button id="salienciaToggle" type="button" class="submit-btn" onclick="toggleSaliencia()">Marcar Saliencia</button>
+          <div id="saliencia-status" style="margin-top:14px; color:#ffd6dc; font-weight:700;">Nao marcada</div>
+          <div style="display:flex; gap:12px; margin-top:26px;">
+            <button class="submit-btn" type="button" onclick="submitPending()">✓ Confirmar Agendamento</button>
+            <button class="delete-btn" type="button" onclick="showView('form', event)">✕ Voltar</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- LISTA -->
+      <div id="lista" class="view">
+        <div class="window-card">
+          <button class="window-close" onclick="showView('intro', event)">✕</button>
+          <h2>Minha Agenda</h2>
+          <div id="agendamentos-lista"></div>
+        </div>
+      </div>
+
+      <!-- CONFIG -->
+      <div id="config" class="view">
+        <div class="window-card">
+          <button class="window-close" onclick="showView('intro', event)">✕</button>
+          <h2>Configuracao de Email</h2>
+          <div class="config-note">
+            <strong>Importante:</strong> Para usar o Gmail, voce precisa gerar uma
+            <a href="https://support.google.com/accounts/answer/185833" target="_blank">senha de app</a>.
+            Nao use sua senha do Gmail normal.
+          </div>
+
+          <form onsubmit="handleSubmitConfig(event)">
+            <div class="form-group">
+              <label for="emailUser">Seu Email (Gmail) *</label>
+              <input type="email" id="emailUser" name="emailUser" placeholder="seu-email@gmail.com" required>
+            </div>
+
+            <div class="form-group">
+              <label for="emailPassword">Senha de App do Gmail *</label>
+              <input type="password" id="emailPassword" name="emailPassword" placeholder="Cole aqui sua senha de app" required>
+            </div>
+
+            <button type="submit" class="submit-btn">✓ Salvar Configuracoes</button>
+          </form>
+
+          <div class="config-note" style="margin-top: 30px;">
+            <strong>Como gerar uma senha de app:</strong>
+            <ol>
+              <li>Acesse sua conta Google: <a href="https://myaccount.google.com" target="_blank">myaccount.google.com</a></li>
+              <li>Va para "Seguranca" no menu lateral</li>
+              <li>Ative a "Verificacao em 2 etapas" (se ainda nao estiver ativada)</li>
+              <li>Procure por "Senhas de app" e selecione Gmail</li>
+              <li>Copie a senha gerada e cole aqui</li>
+            </ol>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    function showView(viewName, event) {
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        btn.classList.remove('active');
+      });
+
+      if (event) {
+        const target = event.currentTarget || event.target;
+        if (target && target.classList && target.classList.contains('nav-btn')) {
+          target.classList.add('active');
+        }
+      }
+
+      if (!event) {
+        const navBtn = document.querySelector(`.nav-btn[onclick="showView('${viewName}', event)"]`);
+        if (navBtn) {
+          navBtn.classList.add('active');
+        }
+      }
+
+      // Esconder todas as views
+      document.querySelectorAll('.view').forEach(view => {
+        view.classList.remove('active');
+      });
+
+      // Mostrar view selecionada
+      document.getElementById(viewName).classList.add('active');
+
+      // Carregar agendamentos se for a lista
+      if (viewName === 'lista') {
+        loadAgendamentos();
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      showView('intro');
+
+      const noButton = document.getElementById('noButton');
+      const introActions = document.querySelector('.intro-actions');
+
+      noButton.addEventListener('mouseover', () => moveButton());
+      noButton.addEventListener('click', (e) => {
+        e.preventDefault();
+        moveButton();
+      });
+
+      function moveButton() {
+        const maxX = introActions.clientWidth - noButton.offsetWidth;
+        const maxY = introActions.clientHeight - noButton.offsetHeight;
+        const x = Math.random() * Math.max(0, maxX);
+        const y = Math.random() * Math.max(0, maxY);
+
+        noButton.style.transform = 'none';
+        noButton.style.left = x + 'px';
+        noButton.style.top = y + 'px';
+      }
+
+      // toggle saliencia in the next window
+      window.toggleSaliencia = function() {
+        if (!window.pendingAgendamento) return;
+        window.pendingAgendamento.saliencia = !window.pendingAgendamento.saliencia;
+        const status = document.getElementById('saliencia-status');
+        const btn = document.getElementById('salienciaToggle');
+        if (window.pendingAgendamento.saliencia) {
+          status.textContent = 'Saliencia marcada';
+          btn.textContent = 'Saliencia marcada';
+          btn.style.background = 'linear-gradient(135deg, #4caf50 0%, #1b8c3a 100%)';
+        } else {
+          status.textContent = 'Nao marcada';
+          btn.textContent = 'Marcar Saliencia';
+          btn.style.background = 'linear-gradient(135deg, #ff3c5a 0%, #c80f23 100%)';
+        }
+      };
+
+      // create 3 background hearts randomly
+      const heartsContainer = document.getElementById('bg-hearts');
+      const heartEmojis = ['❤','💖','💕','🤩'];
+      function placeHearts() {
+        heartsContainer.innerHTML = '';
+        const rect = document.querySelector('.main-content').getBoundingClientRect();
+        for (let i = 0; i < 3; i++) {
+          const span = document.createElement('div');
+          span.className = 'bg-heart float';
+          span.textContent = heartEmojis[i % heartEmojis.length];
+          const size = 60 + Math.random() * 90;
+          span.style.fontSize = size + 'px';
+          const left = Math.random() * (rect.width - size);
+          const top = Math.random() * (rect.height - size);
+          span.style.left = left + 'px';
+          span.style.top = top + 'px';
+          span.style.opacity = (0.06 + Math.random() * 0.18).toString();
+          span.style.transform = 'rotate(' + (Math.random()*40-20) + 'deg)';
+          heartsContainer.appendChild(span);
+        }
+      }
+
+      placeHearts();
+      window.addEventListener('resize', () => {
+        placeHearts();
+      });
+    });
+
+    function showMessage(text, type) {
+      const messageDiv = document.getElementById('message');
+      messageDiv.className = type + '-message';
+      messageDiv.textContent = text;
+      setTimeout(() => {
+        messageDiv.textContent = '';
+        messageDiv.className = '';
+      }, 5000);
+    }
+
+    function nextToSaliencia(event) {
+      if (event && event.preventDefault) {
+        event.preventDefault();
+      }
+
+      const data = document.getElementById('data').value;
+      const hora = document.getElementById('hora').value;
+      const local = document.getElementById('local').value;
+      const descricao = document.getElementById('descricao').value;
+      
+      if (!data || !hora || !local || !descricao) {
+        showMessage('Preencha todos os campos obrigatorios antes de continuar.', 'error');
+        return;
+      }
+
+      window.pendingAgendamento = {
+        data: data,
+        hora: hora,
+        local: local,
+        descricao: descricao,
+        saliencia: false,
+        criadoEm: new Date().toISOString()
+      };
+
+      const status = document.getElementById('saliencia-status');
+      if (status) status.textContent = 'Nao marcada';
+      const btn = document.getElementById('salienciaToggle');
+      if (btn) {
+        btn.textContent = 'Marcar Saliencia';
+        btn.style.background = 'linear-gradient(135deg, #ff3c5a 0%, #c80f23 100%)';
+      }
+      showView('saliencia');
+    }
+
+    async function submitPending() {
+      if (!window.pendingAgendamento) return showMessage('Nenhum agendamento para enviar.', 'error');
+      if (window.pendingAgendamento.saliencia === undefined) {
+        showMessage('Por favor, responda se vai ter saliencia.', 'error');
+        return;
+      }
+
+      try {
+        const response = await fetch('/api/agendamentos', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(window.pendingAgendamento)
+        });
+        const data = await response.json();
+        if (data.success) {
+          showMessage('✓ Agendamento criado com sucesso! Email de confirmacao enviado.', 'success');
+          window.pendingAgendamento = null;
+          showView('lista');
+          loadAgendamentos();
+        } else {
+          showMessage('✗ Erro ao criar agendamento: ' + (data.error || 'unknown'), 'error');
+        }
+      } catch (err) {
+        showMessage('✗ Erro ao criar agendamento: ' + err.message, 'error');
+      }
+    }
+
+    async function handleSubmitConfig(event) {
+      event.preventDefault();
+
+      const config = {
+        emailUser: document.getElementById('emailUser').value,
+        emailPassword: document.getElementById('emailPassword').value
+      };
+
+      try {
+        const response = await fetch('/api/config', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify(config)
+        });
+
+        const data = await response.json();
+
+        if (data.success) {
+          showMessage('✓ Configuracoes de email atualizadas com sucesso!', 'success');
+        } else {
+          showMessage('✗ Erro ao atualizar configuracoes', 'error');
+        }
+      } catch (error) {
+        showMessage('✗ Erro ao atualizar configuracoes', 'error');
+      }
+    }
+
+    async function loadAgendamentos() {
+      try {
+        const response = await fetch('/api/agendamentos');
+        const agendamentos = await response.json();
+
+        const container = document.getElementById('agendamentos-lista');
+
+        if (agendamentos.length === 0) {
+          container.innerHTML = '<div class="empty-state"><h2>Nenhum agendamento</h2><p>Voce ainda nao tem agendamentos. Crie um novo clicando em "Novo Agendamento"</p></div>';
+          return;
+        }
+
+        agendamentos.sort((a, b) => new Date(a.data) - new Date(b.data));
+
+        const html = agendamentos.map(agend => {
+          const data = new Date(agend.data + 'T00:00:00').toLocaleDateString('pt-BR');
+
+          return '<div class="agendamento-card"><h3>📍 ' + agend.local + '</h3><div class="agendamento-info"><strong>Data</strong><div class="agendamento-value">' + data + '</div></div><div class="agendamento-info"><strong>Hora</strong><div class="agendamento-value">' + agend.hora + '</div></div><div class="agendamento-info"><strong>Descricao</strong><div class="agendamento-value">' + agend.descricao + '</div></div><span class="hoje-tem-badge ' + (agend.saliencia ? 'sim' : 'nao') + '">' + (agend.saliencia ? '✓ Sim' : '✗ Nao') + '</span><button class="delete-btn" onclick="deleteAgendamento(' + agend.id + ')">Deletar</button></div>';
+        }).join('');
+
+        container.innerHTML = html;
+      } catch (error) {
+        console.error('Erro ao carregar agendamentos:', error);
+      }
+    }
+
+    async function deleteAgendamento(id) {
+      if (!confirm('Tem certeza que deseja deletar este agendamento?')) {
+        return;
+      }
+
+      try {
+        const response = await fetch('/api/agendamentos/' + id, {
+          method: 'DELETE'
+        });
+
+        const data = await response.json();
+
+        if (data.success) {
+          showMessage('✓ Agendamento deletado com sucesso!', 'success');
+          loadAgendamentos();
+        } else {
+          showMessage('✗ Erro ao deletar agendamento', 'error');
+        }
+      } catch (error) {
+        showMessage('✗ Erro ao deletar agendamento', 'error');
+      }
+    }
+  </script>
+</body>
+</html>
