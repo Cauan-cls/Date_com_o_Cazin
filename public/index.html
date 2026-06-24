@@ -701,10 +701,8 @@
     }
 
     async function submitPending() {
-      if (!window.pendingAgendamento) return showMessage('Nenhum agendamento para enviar.', 'error');
-      if (window.pendingAgendamento.saliencia === undefined) {
-        showMessage('Por favor, responda se vai ter saliencia.', 'error');
-        return;
+      if (!window.pendingAgendamento) {
+        return showMessage('Nenhum agendamento para enviar.', 'error');
       }
 
       try {
@@ -713,17 +711,39 @@
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(window.pendingAgendamento)
         });
+
         const data = await response.json();
+
         if (data.success) {
-          showMessage('✓ Agendamento criado com sucesso! Email de confirmacao enviado.', 'success');
+          const mensagem =
+`💕 Novo encontro marcado!
+
+📅 Data: ${window.pendingAgendamento.data}
+🕒 Hora: ${window.pendingAgendamento.hora}
+📍 Local: ${window.pendingAgendamento.local}
+
+📝 Descrição:
+${window.pendingAgendamento.descricao}
+
+❤️ Vai ter saliência: ${window.pendingAgendamento.saliencia ? 'Sim' : 'Não'}`;
+
+          const numero = '5511994108294';
+
+          window.open(
+            `https://wa.me/${numero}?text=${encodeURIComponent(mensagem)}`,
+            '_blank'
+          );
+
+          showMessage('✓ Agendamento criado com sucesso!', 'success');
           window.pendingAgendamento = null;
           showView('lista');
           loadAgendamentos();
+
         } else {
-          showMessage('✗ Erro ao criar agendamento: ' + (data.error || 'unknown'), 'error');
+          showMessage('Erro ao criar agendamento', 'error');
         }
-      } catch (err) {
-        showMessage('✗ Erro ao criar agendamento: ' + err.message, 'error');
+      } catch (error) {
+        showMessage('Erro ao criar agendamento', 'error');
       }
     }
 
