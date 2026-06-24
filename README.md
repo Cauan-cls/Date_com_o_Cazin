@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # 📅 Agendador de Encontros
 
 Uma aplicação desktop simples e elegante para agendar encontros, consultas e reuniões com confirmação automática por email.
@@ -154,3 +155,7 @@ Desenvolvido com ❤️ para facilitar o agendamento de encontros.
 ---
 
 Aproveite! 🎉
+=======
+# Date_com_o_Cazin
+Apenas para pessoas que tem interesse kkkkkk.
+>>>>>>> 9a86d75636127a332291fe4ad8e7f9f0f63be9c1
